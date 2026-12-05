@@ -30,7 +30,7 @@ public class OllamaClient : ILLMClient
     {
         var ollamaRequest = new OllamaRequest       // One prompt, two sections identifying the Persona/Role and Task
         {
-            Model = "gpt-oss:120b-cloud",
+            Model = "gemma4:31b",
             Messages = new List<OllamaMessage>
             {
                 new OllamaMessage { Role = "system", Content = _systemPrompt },
