@@ -16,6 +16,8 @@ public class CustomWebApplicationFactory : WebApplicationFactory<Program>
 
     protected override void ConfigureWebHost(IWebHostBuilder builder)
     {
+        builder.UseEnvironment("Testing");
+
         builder.ConfigureAppConfiguration(config =>
         {
             // this runs before Program.cs reads configuration. Overrides data that exists in appsettings.json
@@ -38,20 +40,11 @@ public class CustomWebApplicationFactory : WebApplicationFactory<Program>
             if (descriptor != null)
                 services.Remove(descriptor);
 
-            // Add EF InMemory
+            // Add EF In Memory
             services.AddDbContext<AppDbContext>(options => options.UseInMemoryDatabase("TestDb", DatabaseRoot)
                 .UseInternalServiceProvider(new ServiceCollection()
                     .AddEntityFrameworkInMemoryDatabase()
                     .BuildServiceProvider()));
-
-            // Remove real Hangfire PostgreSQL storage
-            var hangfireDescriptor = services.SingleOrDefault(
-                d => d.ServiceType == typeof(JobStorage));
-
-            if (hangfireDescriptor != null)
-                services.Remove(hangfireDescriptor);
-
-            services.AddHangfire(config => config.UseInMemoryStorage());
         });
     }
 }

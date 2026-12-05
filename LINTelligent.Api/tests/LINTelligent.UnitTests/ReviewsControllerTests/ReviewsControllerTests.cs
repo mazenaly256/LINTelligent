@@ -3,9 +3,6 @@ using LINTelligent.Application.Services.Interfaces;
 using LINTelligent.Presentation.Controllers;
 using Microsoft.AspNetCore.Mvc;
 using Moq;
-using System;
-using System.Collections.Generic;
-using System.Text;
 
 namespace LINTelligent.UnitTests.ReviewsControllerTests;
 
@@ -22,26 +19,6 @@ public class ReviewsControllerTests
 
 
     [Fact]
-    public async Task ReviewCodeSnippetAsync_WhenBothGitHubUrlAndCodeSnippetExist_Returns400BadRequest()
-    {
-        // Arrange
-
-
-
-        // Act
-        var result = await _reviewsController.ReviewCodeSnippetAsync(new()
-        {
-            CodeSnippet = new string('a', 600),
-            GitHubUserContentFileUrl = "github_file_url"
-        }, CancellationToken.None);
-
-
-        // Assert
-        Assert.IsType<BadRequestObjectResult>(result);
-    }
-
-
-    [Fact]
     public async Task ReviewCodeSnippetAsync_WhenOnlyGitHubUrlExistsButInvalidUrl_Returns400BadRequest()
     {
         // Arrange
@@ -49,7 +26,7 @@ public class ReviewsControllerTests
 
 
         // Act
-        var result = await _reviewsController.ReviewCodeSnippetAsync(new()
+        var result = await _reviewsController.ReviewGitHubFileContentAsync(new()
         {
             GitHubUserContentFileUrl = "inval_id,UrL.abcde_qw"
         }, CancellationToken.None);
@@ -68,7 +45,7 @@ public class ReviewsControllerTests
 
 
         // Act
-        var result = await _reviewsController.ReviewCodeSnippetAsync(new()
+        var result = await _reviewsController.ReviewGitHubFileContentAsync(new()
         {
             GitHubUserContentFileUrl = "http://evil.com"
         }, CancellationToken.None);
@@ -87,7 +64,7 @@ public class ReviewsControllerTests
 
 
         // Act
-        var result = await _reviewsController.ReviewCodeSnippetAsync(new()
+        var result = await _reviewsController.ReviewGitHubFileContentAsync(new()
         {
             GitHubUserContentFileUrl = "https://evil.com"
         }, CancellationToken.None);

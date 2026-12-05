@@ -22,7 +22,7 @@ public class ReviewsTests : IClassFixture<CustomWebApplicationFactory>
     public async Task ReviewCodeSnippetAsync_WhenValidInputData_Returns202Accepted()
     {
         // Arrange
-        var request = new CodeReviewRequestDto()
+        var request = new CodeSnippetReviewRequestDto()
         {
             CodeSnippet = "console.log('hello')",
             Language = "JS"
@@ -30,7 +30,7 @@ public class ReviewsTests : IClassFixture<CustomWebApplicationFactory>
 
 
         // Act
-        var response = await _httpClient.PostAsJsonAsync("/reviews", request);
+        var response = await _httpClient.PostAsJsonAsync("/reviews/snippets", request);
 
 
         //Assert
@@ -43,14 +43,14 @@ public class ReviewsTests : IClassFixture<CustomWebApplicationFactory>
     public async Task ReviewCodeSnippetAsync_WhenInvalidInputData_Returns400BadRequest()
     {
         // Arrange
-        var request = new CodeReviewRequestDto()        // Language is considered as mandatory, due to ApiController attribute
+        var request = new CodeSnippetReviewRequestDto()        // Language is considered as mandatory, due to ApiController attribute
         {
             CodeSnippet = "console.log('hello')"
         };
 
 
         // Act
-        var response = await _httpClient.PostAsJsonAsync("/reviews", request);
+        var response = await _httpClient.PostAsJsonAsync("/reviews/snippets", request);
 
 
         //Assert
@@ -62,13 +62,13 @@ public class ReviewsTests : IClassFixture<CustomWebApplicationFactory>
     public async Task ReviewCodeSnippetAsync_WhenGitHabRawFileCodeSnippetExceeds5000Characters_PersistsReviewStatusAsFailed()
     {
         // Arrange
-        var request = new CodeReviewRequestDto()
+        var request = new GitHubFileReviewRequestDto()
         {
             GitHubUserContentFileUrl = "https://raw.githubusercontent.com/mazenaly256/Cinema-Seat-Reservation-System/refs/heads/main/services/reservation-service/src/Services/Implementations/ReservationService.cs",
             Language = "C#"
         };
 
-        using var responsePostRequest = await _httpClient.PostAsJsonAsync("/reviews", request);
+        using var responsePostRequest = await _httpClient.PostAsJsonAsync("/reviews/github-urls", request);
         var newReviewLocation = responsePostRequest.Headers.Location;
 
 
@@ -102,13 +102,13 @@ public class ReviewsTests : IClassFixture<CustomWebApplicationFactory>
     public async Task GetReviewByIdAsync_WhenReviewIdExists_Returns200Ok()
     {
         // Arrange
-        var request = new CodeReviewRequestDto()
+        var request = new CodeSnippetReviewRequestDto()
         {
             CodeSnippet = "console.log('hello')",
             Language = "JS"
         };
 
-        var newReviewLocation = (await _httpClient.PostAsJsonAsync("/reviews", request)).Headers.Location;
+        var newReviewLocation = (await _httpClient.PostAsJsonAsync("/reviews/snippets", request)).Headers.Location;
 
         // Act
         var response = await _httpClient.GetAsync(newReviewLocation);

@@ -44,7 +44,7 @@ builder.Services.AddHangfire(config => config
         MaxExpirationTime = TimeSpan.FromMinutes(1)
     }));
 
-builder.Services.AddHangfireServer();
+builder.Services.AddHangfireServer();       // starts the background workers
 
 var app = builder.Build();
 
