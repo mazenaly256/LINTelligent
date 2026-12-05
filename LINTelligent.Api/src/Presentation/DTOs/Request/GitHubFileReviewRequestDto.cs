@@ -1,9 +1,7 @@
 ﻿namespace LINTelligent.Presentation.DTOs.Request;
 
-public class CodeReviewRequestDto
+public class GitHubFileReviewRequestDto
 {
-    public string? CodeSnippet { get; set; } = null!;
-
     public string? GitHubUserContentFileUrl { get; set; }
 
     public string Language { get; set; } = null!;

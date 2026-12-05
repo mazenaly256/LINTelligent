@@ -10,22 +10,62 @@ namespace LINTelligent.Presentation.Controllers;
 [Route("/reviews")]
 public class ReviewsController(IReviewService reviewService) : ControllerBase
 {
-    [HttpPost]
+    [HttpPost("/snippets")]
     [ProducesResponseType(StatusCodes.Status202Accepted)]
     [ProducesResponseType(StatusCodes.Status400BadRequest)]
-    [EndpointName("Request a code review.")]
+    [EndpointName("Request a code review for a direct code snippet.")]
     [EndpointDescription("Lints the code snippet and give a review about it.")]
-    public async Task<IActionResult> ReviewCodeSnippetAsync(CodeReviewRequestDto codeReviewRequest, CancellationToken ct)
+    public async Task<IActionResult> ReviewCodeSnippetAsync(CodeSnippetReviewRequestDto codeReviewRequest, CancellationToken ct)
     {
-        bool gitHubContentFileUrlExists = !string.IsNullOrWhiteSpace(codeReviewRequest.GitHubUserContentFileUrl);
         bool directCodeSnippetExists = !string.IsNullOrWhiteSpace(codeReviewRequest.CodeSnippet);
 
-        if (gitHubContentFileUrlExists == directCodeSnippetExists)
+        if (!directCodeSnippetExists)
         {
             return BadRequest(new ProblemDetails
             {
                 Title = "Invalid data",
-                Detail = "It is mandatory to have only one way to request a review, either through GitHub or CodeSnippet field."
+                Detail = "It is mandatory to provide the raw github file URL."
+            });
+        }
+
+        if (codeReviewRequest.CodeSnippet!.Length > 5000)
+        {
+            return BadRequest(new ProblemDetails
+            {
+                Title = "Long code snippet.",
+                Detail = "Code snippet exceeds the maximum number of allowed characters (5000 characters)."
+            });
+        }
+
+        NewReviewRequestDto newReviewRequest = new()
+        {
+            Language = codeReviewRequest.Language,
+            CodeSnippet = codeReviewRequest.CodeSnippet!,
+            WebhookUrl = codeReviewRequest.WebhookUrl
+        };
+
+        var newReviewId = await reviewService.SubmitReviewRequestAsync(newReviewRequest, ct);
+
+        return Accepted($"/reviews/{newReviewId}");
+    }
+
+
+
+    [HttpPost("/github-urls")]
+    [ProducesResponseType(StatusCodes.Status202Accepted)]
+    [ProducesResponseType(StatusCodes.Status400BadRequest)]
+    [EndpointName("Request a code review for a github raw file URL.")]
+    [EndpointDescription("Fetch the code from github, lints it and give a review about it.")]
+    public async Task<IActionResult> ReviewGitHubFileContentAsync(GitHubFileReviewRequestDto codeReviewRequest, CancellationToken ct)
+    {
+        bool gitHubContentFileUrlExists = !string.IsNullOrWhiteSpace(codeReviewRequest.GitHubUserContentFileUrl);
+
+        if (!gitHubContentFileUrlExists)
+        {
+            return BadRequest(new ProblemDetails
+            {
+                Title = "Invalid data",
+                Detail = "It is mandatory to provide the raw github file URL."
             });
         }
 
@@ -54,19 +94,9 @@ public class ReviewsController(IReviewService reviewService) : ControllerBase
             }
         }
 
-        if (directCodeSnippetExists && codeReviewRequest.CodeSnippet!.Length > 5000)
-        {
-            return BadRequest(new ProblemDetails
-            {
-                Title = "Long code snippet.",
-                Detail = "Code snippet exceeds the maximum number of allowed characters (5000 characters)."
-            });
-        }
-
         NewReviewRequestDto newReviewRequest = new()
         {
             Language = codeReviewRequest.Language,
-            CodeSnippet = codeReviewRequest.CodeSnippet!,
             GitHubContentUrl = codeReviewRequest.GitHubUserContentFileUrl!,
             WebhookUrl = codeReviewRequest.WebhookUrl
         };
@@ -75,6 +105,7 @@ public class ReviewsController(IReviewService reviewService) : ControllerBase
 
         return Accepted($"/reviews/{newReviewId}");
     }
+
 
 
     [HttpGet("{reviewId:guid}")]
