@@ -9,6 +9,7 @@ public class OllamaClient : ILLMClient
 {
     private readonly string _apiKey;
     private readonly string _systemPrompt;
+    private readonly string _model;
     private readonly HttpClient _httpClient;
 
 
@@ -20,6 +21,8 @@ public class OllamaClient : ILLMClient
         _systemPrompt = configuration["LLM:SYSTEM_PROMPT"]
             ?? throw new KeyNotFoundException("System prompt is not found.");
 
+        _model = configuration["LLM:MODEL"] ?? "gpt-oss:120b";
+
         _httpClient = httpClientFactory.CreateClient();
         _httpClient.BaseAddress = new Uri(configuration["LLM:HOST"]
             ?? throw new KeyNotFoundException("LLM Host address is not found."));
@@ -30,7 +33,7 @@ public class OllamaClient : ILLMClient
     {
         var ollamaRequest = new OllamaRequest       // One prompt, two sections identifying the Persona/Role and Task
         {
-            Model = "gpt-oss:120b-cloud",
+            Model = _model,
             Messages = new List<OllamaMessage>
             {
                 new OllamaMessage { Role = "system", Content = _systemPrompt },
