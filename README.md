@@ -25,7 +25,7 @@ Note: this diagram is a high-level overview of the core review pipeline, not a f
 
 ## Getting Started with the RESTful API on Swagger
 - If you want to get notified once the code linting is finished, you can create a _webhook URL_ ([from this link](https://webhook.site/)) and include it in the request body
-- Go to [Swagger Interface](https://lintelligent-production.up.railway.app/swagger/index.html) to test the API and try the functionality. Insert a direct code snippet in the request body or a public GitHub raw file URL (can get it by opening the required file to be reviewed on a GitHub repository and click the `Raw` button then copy the URL of the page).
+- Go to [Swagger Interface](https://lintelligent.up.railway.app/swagger/index.html) to test the API and try the functionality. Insert a direct code snippet in the request body or a public GitHub raw file URL (can get it by opening the required file to be reviewed on a GitHub repository and click the `Raw` button then copy the URL of the page).
 
 ---
 
