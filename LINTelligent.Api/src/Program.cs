@@ -1,10 +1,10 @@
 using Hangfire;
-using Hangfire.PostgreSql;
+using Hangfire.InMemory;
 using LINTelligent.Application.Contracts.Interfaces;
 using LINTelligent.Application.Services.Implementations;
 using LINTelligent.Application.Services.Interfaces;
-using LINTelligent.Infrastructure.Clients.GitHub;
 using LINTelligent.Infrastructure.Clients.Gemini;
+using LINTelligent.Infrastructure.Clients.GitHub;
 using LINTelligent.Infrastructure.Persistence;
 using LINTelligent.Infrastructure.Persistence.Repositories;
 using LINTelligent.Infrastructure.Services;
@@ -35,13 +35,14 @@ builder.Services.AddScoped<INotificationService, NotificationService>();
 
 builder.Services.AddOpenApi();
 
-builder.Services.AddHangfire(config =>
-{
-    config.SetDataCompatibilityLevel(CompatibilityLevel.Version_180)
+builder.Services.AddHangfire(config => config
+    .SetDataCompatibilityLevel(CompatibilityLevel.Version_180)
     .UseSimpleAssemblyNameTypeSerializer()
     .UseRecommendedSerializerSettings()
-    .UsePostgreSqlStorage(options => options.UseNpgsqlConnection(dbConnectionString));
-});
+    .UseInMemoryStorage(new InMemoryStorageOptions  // in RAM for instant execution and zero DB polling
+    {
+        MaxExpirationTime = TimeSpan.FromMinutes(1)
+    }));
 
 builder.Services.AddHangfireServer();
 
