@@ -1,6 +1,6 @@
 ﻿namespace LINTelligent.Infrastructure.Clients.Ollama.DTOs;
 
-public class OllamaMessage
+public class GeminiMessage
 {
     public string Role { get; set; }
 

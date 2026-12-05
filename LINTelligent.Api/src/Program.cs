@@ -4,7 +4,7 @@ using LINTelligent.Application.Contracts.Interfaces;
 using LINTelligent.Application.Services.Implementations;
 using LINTelligent.Application.Services.Interfaces;
 using LINTelligent.Infrastructure.Clients.GitHub;
-using LINTelligent.Infrastructure.Clients.Ollama;
+using LINTelligent.Infrastructure.Clients.Gemini;
 using LINTelligent.Infrastructure.Persistence;
 using LINTelligent.Infrastructure.Persistence.Repositories;
 using LINTelligent.Infrastructure.Services;
@@ -27,7 +27,7 @@ builder.Services.AddHttpClient("GitHubClient")
         AllowAutoRedirect = false
     });
 
-builder.Services.AddScoped<ILLMClient, OllamaClient>();
+builder.Services.AddScoped<ILLMClient, GeminiClient>();
 builder.Services.AddScoped<IGitHubClient, GitHubClient>();
 builder.Services.AddScoped<IReviewRepository, ReviewRepository>();
 builder.Services.AddScoped<IReviewService, ReviewService>();
